@@ -55,21 +55,12 @@ extern int yydebug;
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
     FOR = 258,                     /* FOR  */
-    INT = 259,                     /* INT  */
-    LPAREN = 260,                  /* LPAREN  */
-    RPAREN = 261,                  /* RPAREN  */
-    SEMICOLON = 262,               /* SEMICOLON  */
-    ASSIGN = 263,                  /* ASSIGN  */
-    LT = 264,                      /* LT  */
-    LE = 265,                      /* LE  */
-    GT = 266,                      /* GT  */
-    GE = 267,                      /* GE  */
-    EQ = 268,                      /* EQ  */
-    NE = 269,                      /* NE  */
-    INC = 270,                     /* INC  */
-    DEC = 271,                     /* DEC  */
-    NUMBER = 272,                  /* NUMBER  */
-    ID = 273                       /* ID  */
+    ID = 259,                      /* ID  */
+    NUM = 260,                     /* NUM  */
+    RELOP = 261,                   /* RELOP  */
+    ASSIGN = 262,                  /* ASSIGN  */
+    PLUSPLUS = 263,                /* PLUSPLUS  */
+    MINUSMINUS = 264               /* MINUSMINUS  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -79,21 +70,12 @@ extern int yydebug;
 #define YYerror 256
 #define YYUNDEF 257
 #define FOR 258
-#define INT 259
-#define LPAREN 260
-#define RPAREN 261
-#define SEMICOLON 262
-#define ASSIGN 263
-#define LT 264
-#define LE 265
-#define GT 266
-#define GE 267
-#define EQ 268
-#define NE 269
-#define INC 270
-#define DEC 271
-#define NUMBER 272
-#define ID 273
+#define ID 259
+#define NUM 260
+#define RELOP 261
+#define ASSIGN 262
+#define PLUSPLUS 263
+#define MINUSMINUS 264
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED

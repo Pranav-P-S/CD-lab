@@ -2,72 +2,55 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int yylex();
+int yylex(void);
 void yyerror(const char *s);
 %}
 
-%token FOR INT LPAREN RPAREN SEMICOLON ASSIGN LT LE GT GE EQ NE INC DEC
-%token NUMBER ID
-
-%left LT LE GT GE EQ NE
-%right ASSIGN
-%left INC DEC
+%token FOR ID NUM RELOP ASSIGN PLUSPLUS MINUSMINUS
 
 %%
-stmt : FOR LPAREN init_opt SEMICOLON cond_opt SEMICOLON inc_opt RPAREN
-       { printf("Valid FOR statement syntax\n"); }
-     ;
+stmt:
+    FOR '(' assign_stmt ';' cond ';' inc_stmt ')' end_stmt
+    {
+        printf("Valid FOR loop syntax\n");
+        return 0;
+    }
+;
 
-init_opt : /* empty */
-         | expr
-         | declaration
-         ;
+end_stmt:
+    '{' '}'
+  | ';'
+;
 
-cond_opt : /* empty */
-         | expr
-         ;
+assign_stmt:
+  ID ID ASSIGN expr
+  | ID ASSIGN expr
+;
 
-inc_opt : /* empty */
-        | expr
-        ;
 
-declaration : INT ID ASSIGN NUMBER
-            | INT ID
-            ;
+inc_stmt:
+      ID ASSIGN expr
+    | ID PLUSPLUS
+    | ID MINUSMINUS
+;
 
-expr : assignment
-     | comparison
-     | incdec
-     ;
+expr:
+      ID
+    | NUM
+;
 
-assignment : ID ASSIGN NUMBER
-           | ID ASSIGN ID
-           ;
-
-comparison : ID relop NUMBER
-           | ID relop ID
-           ;
-
-incdec : ID INC
-       | ID DEC
-       ;
-
-relop : LT
-      | LE
-      | GT
-      | GE
-      | EQ
-      | NE
-      ;
+cond:
+      ID RELOP ID
+    | ID RELOP NUM
+;
 %%
-
-int main() {
-    printf("Enter a FOR statement:\n");
-    if (yyparse() == 0)
-        printf("Parsing completed successfully.\n");
-    return 0;
-}
 
 void yyerror(const char *s) {
-    printf("Error: %s\n", s);
+    printf("Syntax Error: %s\n", s);
+}
+
+int main() {
+    printf("Enter a FOR loop:\n");
+    yyparse();
+    return 0;
 }

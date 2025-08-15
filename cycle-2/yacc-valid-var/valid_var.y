@@ -2,23 +2,21 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// DECLARATIONS TO FIX WARNINGS
-int yylex();             // From lex
-int yyerror(const char*); // Your error handler
+void yyerror(const char *s);
+int yylex();
 %}
 
 %token IDENTIFIER INVALID
 
 %%
 input:
-      IDENTIFIER          { printf("Valid variable\n"); }
-    | INVALID             { printf("Invalid variable\n"); }
-    ;
+    IDENTIFIER    { printf("Valid variable name.\n"); }
+  | INVALID       { yyerror("Invalid variable name."); }
+;
 %%
 
-int yyerror(const char *s) {
-    fprintf(stderr, "Parse error: %s\n", s);
-    return 1;
+void yyerror(const char *s) {
+    fprintf(stderr, "%s\n", s);
 }
 
 int main() {
@@ -26,3 +24,4 @@ int main() {
     yyparse();
     return 0;
 }
+

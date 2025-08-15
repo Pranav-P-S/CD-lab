@@ -72,11 +72,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// DECLARATIONS TO FIX WARNINGS
-int yylex();             // From lex
-int yyerror(const char*); // Your error handler
+void yyerror(const char *s);
+int yylex();
 
-#line 80 "y.tab.c"
+#line 79 "y.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -544,7 +543,7 @@ static const yytype_int8 yytranslate[] =
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int8 yyrline[] =
 {
-       0,    14,    14,    15
+       0,    13,    13,    14
 };
 #endif
 
@@ -1101,19 +1100,19 @@ yyreduce:
   switch (yyn)
     {
   case 2: /* input: IDENTIFIER  */
-#line 14 "valid_var.y"
-                          { printf("Valid variable\n"); }
-#line 1107 "y.tab.c"
+#line 13 "valid_var.y"
+                  { printf("Valid variable name.\n"); }
+#line 1106 "y.tab.c"
     break;
 
   case 3: /* input: INVALID  */
-#line 15 "valid_var.y"
-                          { printf("Invalid variable\n"); }
-#line 1113 "y.tab.c"
+#line 14 "valid_var.y"
+                  { yyerror("Invalid variable name."); }
+#line 1112 "y.tab.c"
     break;
 
 
-#line 1117 "y.tab.c"
+#line 1116 "y.tab.c"
 
       default: break;
     }
@@ -1306,12 +1305,11 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 17 "valid_var.y"
+#line 16 "valid_var.y"
 
 
-int yyerror(const char *s) {
-    fprintf(stderr, "Parse error: %s\n", s);
-    return 1;
+void yyerror(const char *s) {
+    fprintf(stderr, "%s\n", s);
 }
 
 int main() {
@@ -1319,3 +1317,4 @@ int main() {
     yyparse();
     return 0;
 }
+

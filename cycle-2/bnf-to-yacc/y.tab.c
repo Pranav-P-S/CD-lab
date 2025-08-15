@@ -67,51 +67,22 @@
 
 
 /* First part of user prologue.  */
-#line 1 "st.y"
+#line 3 "st.y"
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-        #include<bits/stdc++.h>
+/* This struct will hold both expression forms */
+typedef struct ExpressionForms {
+    char *preorder;
+    char *postorder;
+} ExpressionForms;
 
-        using namespace std;
+void yyerror(char *s);
+int yylex(void);
 
-        void yyerror(char *s);
-
-        int yylex();
-
-        typedef struct node
-
-        {
-
-                struct node *left,*right;
-
-                string val;
-
-                int label;
-
-        }NODE;
-
-        NODE* makeNode(string val, NODE* left , NODE* right)
-
-        {
-
-                NODE *temp=new NODE();
-
-                temp->val=val;
-
-                temp->left=left;
-
-                temp->right=right;
-
-                temp->label=0;
-
-                return temp;
-
-        }
-
-        NODE* synTree;
-
-
-#line 115 "st.tab.c"
+#line 86 "y.tab.c"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -134,7 +105,62 @@
 #  endif
 # endif
 
-#include "st.tab.h"
+/* Use api.header.include to #include this header
+   instead of duplicating it here.  */
+#ifndef YY_YY_Y_TAB_H_INCLUDED
+# define YY_YY_Y_TAB_H_INCLUDED
+/* Debug traces.  */
+#ifndef YYDEBUG
+# define YYDEBUG 0
+#endif
+#if YYDEBUG
+extern int yydebug;
+#endif
+
+/* Token kinds.  */
+#ifndef YYTOKENTYPE
+# define YYTOKENTYPE
+  enum yytokentype
+  {
+    YYEMPTY = -2,
+    YYEOF = 0,                     /* "end of file"  */
+    YYerror = 256,                 /* error  */
+    YYUNDEF = 257,                 /* "invalid token"  */
+    NUM = 258                      /* NUM  */
+  };
+  typedef enum yytokentype yytoken_kind_t;
+#endif
+/* Token kinds.  */
+#define YYEMPTY -2
+#define YYEOF 0
+#define YYerror 256
+#define YYUNDEF 257
+#define NUM 258
+
+/* Value type.  */
+#if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
+union YYSTYPE
+{
+#line 19 "st.y"
+
+    struct ExpressionForms *forms;
+
+#line 149 "y.tab.c"
+
+};
+typedef union YYSTYPE YYSTYPE;
+# define YYSTYPE_IS_TRIVIAL 1
+# define YYSTYPE_IS_DECLARED 1
+#endif
+
+
+extern YYSTYPE yylval;
+
+
+int yyparse (void);
+
+
+#endif /* !YY_YY_Y_TAB_H_INCLUDED  */
 /* Symbol kind.  */
 enum yysymbol_kind_t
 {
@@ -142,24 +168,16 @@ enum yysymbol_kind_t
   YYSYMBOL_YYEOF = 0,                      /* "end of file"  */
   YYSYMBOL_YYerror = 1,                    /* error  */
   YYSYMBOL_YYUNDEF = 2,                    /* "invalid token"  */
-  YYSYMBOL_PL = 3,                         /* PL  */
-  YYSYMBOL_MI = 4,                         /* MI  */
-  YYSYMBOL_MUL = 5,                        /* MUL  */
-  YYSYMBOL_DIV = 6,                        /* DIV  */
-  YYSYMBOL_OP = 7,                         /* OP  */
-  YYSYMBOL_CL = 8,                         /* CL  */
-  YYSYMBOL_EQ = 9,                         /* EQ  */
-  YYSYMBOL_ID = 10,                        /* ID  */
-  YYSYMBOL_VAL = 11,                       /* VAL  */
-  YYSYMBOL_SC = 12,                        /* SC  */
-  YYSYMBOL_UNR = 13,                       /* UNR  */
-  YYSYMBOL_POW = 14,                       /* POW  */
-  YYSYMBOL_YYACCEPT = 15,                  /* $accept  */
-  YYSYMBOL_s = 16,                         /* s  */
-  YYSYMBOL_e = 17,                         /* e  */
-  YYSYMBOL_t = 18,                         /* t  */
-  YYSYMBOL_f = 19,                         /* f  */
-  YYSYMBOL_g = 20                          /* g  */
+  YYSYMBOL_NUM = 3,                        /* NUM  */
+  YYSYMBOL_4_ = 4,                         /* '+'  */
+  YYSYMBOL_5_ = 5,                         /* '-'  */
+  YYSYMBOL_6_ = 6,                         /* '*'  */
+  YYSYMBOL_7_ = 7,                         /* '/'  */
+  YYSYMBOL_8_ = 8,                         /* '('  */
+  YYSYMBOL_9_ = 9,                         /* ')'  */
+  YYSYMBOL_YYACCEPT = 10,                  /* $accept  */
+  YYSYMBOL_line = 11,                      /* line  */
+  YYSYMBOL_expr = 12                       /* expr  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -485,21 +503,21 @@ union yyalloc
 #endif /* !YYCOPY_NEEDED */
 
 /* YYFINAL -- State number of the termination state.  */
-#define YYFINAL  10
+#define YYFINAL  6
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   17
+#define YYLAST   18
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  15
+#define YYNTOKENS  10
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  6
+#define YYNNTS  3
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  13
+#define YYNRULES  8
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  22
+#define YYNSTATES  16
 
 /* YYMAXUTOK -- Last valid token kind.  */
-#define YYMAXUTOK   269
+#define YYMAXUTOK   258
 
 
 /* YYTRANSLATE(TOKEN-NUM) -- Symbol number corresponding to TOKEN-NUM
@@ -517,6 +535,7 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
+       8,     9,     6,     4,     2,     5,     2,     7,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
@@ -537,17 +556,14 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,     2,     2,     2,     1,     2,     3,     4,
-       5,     6,     7,     8,     9,    10,    11,    12,    13,    14
+       2,     2,     2,     2,     2,     2,     1,     2,     3
 };
 
 #if YYDEBUG
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int8 yyrline[] =
 {
-       0,    63,    63,    65,    67,    69,    71,    73,    75,    77,
-      79,    81,    83,    85
+       0,    33,    33,    46,    50,    70,    86,   102,   118
 };
 #endif
 
@@ -563,9 +579,8 @@ static const char *yysymbol_name (yysymbol_kind_t yysymbol) YY_ATTRIBUTE_UNUSED;
    First, the terminals, then, starting at YYNTOKENS, nonterminals.  */
 static const char *const yytname[] =
 {
-  "\"end of file\"", "error", "\"invalid token\"", "PL", "MI", "MUL",
-  "DIV", "OP", "CL", "EQ", "ID", "VAL", "SC", "UNR", "POW", "$accept", "s",
-  "e", "t", "f", "g", YY_NULLPTR
+  "\"end of file\"", "error", "\"invalid token\"", "NUM", "'+'", "'-'",
+  "'*'", "'/'", "'('", "')'", "$accept", "line", "expr", YY_NULLPTR
 };
 
 static const char *
@@ -575,7 +590,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-11)
+#define YYPACT_NINF (-4)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -589,9 +604,8 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int8 yypact[] =
 {
-      -4,    -4,   -11,   -11,     2,     8,     9,   -11,   -10,    -3,
-     -11,    -4,    -4,    -4,    -4,    -4,   -11,     9,     9,   -11,
-     -11,   -11
+      10,    -4,    10,    17,    -3,     5,    -4,    10,    10,    10,
+      10,    -4,     9,     9,    -4,    -4
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -599,21 +613,20 @@ static const yytype_int8 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       0,     0,    12,    13,     0,     2,     5,     8,    10,     0,
-       1,     0,     0,     0,     0,     0,    11,     3,     4,     6,
-       7,     9
+       0,     3,     0,     0,     2,     0,     1,     0,     0,     0,
+       0,     8,     4,     5,     6,     7
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-     -11,   -11,    12,     5,    -5,   -11
+      -4,    -4,    -2
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-       0,     4,     5,     6,     7,     8
+       0,     3,     4
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -621,37 +634,34 @@ static const yytype_int8 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int8 yytable[] =
 {
-      11,    12,    10,     1,    15,    16,     2,     3,    19,    20,
-      21,    11,    12,     9,    13,    14,    17,    18
+       5,     7,     8,     9,    10,    12,    13,    14,    15,     7,
+       8,     9,    10,     1,    11,     9,    10,     6,     2
 };
 
 static const yytype_int8 yycheck[] =
 {
-       3,     4,     0,     7,    14,     8,    10,    11,    13,    14,
-      15,     3,     4,     1,     5,     6,    11,    12
+       2,     4,     5,     6,     7,     7,     8,     9,    10,     4,
+       5,     6,     7,     3,     9,     6,     7,     0,     8
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,     7,    10,    11,    16,    17,    18,    19,    20,    17,
-       0,     3,     4,     5,     6,    14,     8,    18,    18,    19,
-      19,    19
+       0,     3,     8,    11,    12,    12,     0,     4,     5,     6,
+       7,     9,    12,    12,    12,    12
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    15,    16,    17,    17,    17,    18,    18,    18,    19,
-      19,    20,    20,    20
+       0,    10,    11,    12,    12,    12,    12,    12,    12
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
-       0,     2,     1,     3,     3,     1,     3,     3,     1,     3,
-       1,     3,     1,     1
+       0,     2,     1,     1,     3,     3,     3,     3,     3
 };
 
 
@@ -1114,80 +1124,124 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-  case 2: /* s: e  */
-#line 63 "st.y"
-      {(yyval.node)=(yyvsp[0].node);synTree=(yyval.node);}
-#line 1121 "st.tab.c"
+  case 2: /* line: expr  */
+#line 33 "st.y"
+           {
+              printf("Preorder:  %s\n", (yyvsp[0].forms)->preorder);
+              printf("Postorder: %s\n", (yyvsp[0].forms)->postorder);
+              
+              /* Free all the final allocated memory */
+              free((yyvsp[0].forms)->preorder);
+              free((yyvsp[0].forms)->postorder);
+              free((yyvsp[0].forms));
+              
+              YYACCEPT;
+            }
+#line 1141 "y.tab.c"
     break;
 
-  case 3: /* e: e PL t  */
-#line 65 "st.y"
-           {(yyval.node)=makeNode((yyvsp[-1].str),(yyvsp[-2].node),(yyvsp[0].node));}
-#line 1127 "st.tab.c"
+  case 3: /* expr: NUM  */
+#line 47 "st.y"
+        {
+            (yyval.forms) = (yyvsp[0].forms); /* The lexer now provides the complete struct for a number */
+        }
+#line 1149 "y.tab.c"
     break;
 
-  case 4: /* e: e MI t  */
-#line 67 "st.y"
-                {(yyval.node)=makeNode((yyvsp[-1].str),(yyvsp[-2].node),(yyvsp[0].node));}
-#line 1133 "st.tab.c"
+  case 4: /* expr: expr '+' expr  */
+#line 51 "st.y"
+        {
+            /* 1. Allocate a new struct for the result */
+            (yyval.forms) = (ExpressionForms*) malloc(sizeof(ExpressionForms));
+            if (!(yyval.forms)) { yyerror("malloc failed"); exit(1); }
+
+            /* 2. Build the preorder string: op A B */
+            int pre_len = strlen((yyvsp[-2].forms)->preorder) + strlen((yyvsp[0].forms)->preorder) + 4;
+            (yyval.forms)->preorder = (char*) malloc(pre_len);
+            sprintf((yyval.forms)->preorder, "+ %s %s", (yyvsp[-2].forms)->preorder, (yyvsp[0].forms)->preorder);
+
+            /* 3. Build the postorder string: A B op */
+            int post_len = strlen((yyvsp[-2].forms)->postorder) + strlen((yyvsp[0].forms)->postorder) + 4;
+            (yyval.forms)->postorder = (char*) malloc(post_len);
+            sprintf((yyval.forms)->postorder, "%s %s +", (yyvsp[-2].forms)->postorder, (yyvsp[0].forms)->postorder);
+            
+            /* 4. Free the memory used by the child expressions */
+            free((yyvsp[-2].forms)->preorder); free((yyvsp[-2].forms)->postorder); free((yyvsp[-2].forms));
+            free((yyvsp[0].forms)->preorder); free((yyvsp[0].forms)->postorder); free((yyvsp[0].forms));
+        }
+#line 1173 "y.tab.c"
     break;
 
-  case 5: /* e: t  */
-#line 69 "st.y"
-            {(yyval.node)=(yyvsp[0].node);}
-#line 1139 "st.tab.c"
-    break;
-
-  case 6: /* t: t MUL f  */
+  case 5: /* expr: expr '-' expr  */
 #line 71 "st.y"
-            {(yyval.node)=makeNode((yyvsp[-1].str),(yyvsp[-2].node),(yyvsp[0].node));}
-#line 1145 "st.tab.c"
+        {
+            (yyval.forms) = (ExpressionForms*) malloc(sizeof(ExpressionForms));
+            if (!(yyval.forms)) { yyerror("malloc failed"); exit(1); }
+
+            int pre_len = strlen((yyvsp[-2].forms)->preorder) + strlen((yyvsp[0].forms)->preorder) + 4;
+            (yyval.forms)->preorder = (char*) malloc(pre_len);
+            sprintf((yyval.forms)->preorder, "- %s %s", (yyvsp[-2].forms)->preorder, (yyvsp[0].forms)->preorder);
+
+            int post_len = strlen((yyvsp[-2].forms)->postorder) + strlen((yyvsp[0].forms)->postorder) + 4;
+            (yyval.forms)->postorder = (char*) malloc(post_len);
+            sprintf((yyval.forms)->postorder, "%s %s -", (yyvsp[-2].forms)->postorder, (yyvsp[0].forms)->postorder);
+            
+            free((yyvsp[-2].forms)->preorder); free((yyvsp[-2].forms)->postorder); free((yyvsp[-2].forms));
+            free((yyvsp[0].forms)->preorder); free((yyvsp[0].forms)->postorder); free((yyvsp[0].forms));
+        }
+#line 1193 "y.tab.c"
     break;
 
-  case 7: /* t: t DIV f  */
-#line 73 "st.y"
-                 {(yyval.node)=makeNode((yyvsp[-1].str),(yyvsp[-2].node),(yyvsp[0].node));}
-#line 1151 "st.tab.c"
+  case 6: /* expr: expr '*' expr  */
+#line 87 "st.y"
+        {
+            (yyval.forms) = (ExpressionForms*) malloc(sizeof(ExpressionForms));
+            if (!(yyval.forms)) { yyerror("malloc failed"); exit(1); }
+
+            int pre_len = strlen((yyvsp[-2].forms)->preorder) + strlen((yyvsp[0].forms)->preorder) + 4;
+            (yyval.forms)->preorder = (char*) malloc(pre_len);
+            sprintf((yyval.forms)->preorder, "* %s %s", (yyvsp[-2].forms)->preorder, (yyvsp[0].forms)->preorder);
+
+            int post_len = strlen((yyvsp[-2].forms)->postorder) + strlen((yyvsp[0].forms)->postorder) + 4;
+            (yyval.forms)->postorder = (char*) malloc(post_len);
+            sprintf((yyval.forms)->postorder, "%s %s *", (yyvsp[-2].forms)->postorder, (yyvsp[0].forms)->postorder);
+            
+            free((yyvsp[-2].forms)->preorder); free((yyvsp[-2].forms)->postorder); free((yyvsp[-2].forms));
+            free((yyvsp[0].forms)->preorder); free((yyvsp[0].forms)->postorder); free((yyvsp[0].forms));
+        }
+#line 1213 "y.tab.c"
     break;
 
-  case 8: /* t: f  */
-#line 75 "st.y"
-            {(yyval.node)=(yyvsp[0].node);}
-#line 1157 "st.tab.c"
+  case 7: /* expr: expr '/' expr  */
+#line 103 "st.y"
+        {
+            (yyval.forms) = (ExpressionForms*) malloc(sizeof(ExpressionForms));
+            if (!(yyval.forms)) { yyerror("malloc failed"); exit(1); }
+
+            int pre_len = strlen((yyvsp[-2].forms)->preorder) + strlen((yyvsp[0].forms)->preorder) + 4;
+            (yyval.forms)->preorder = (char*) malloc(pre_len);
+            sprintf((yyval.forms)->preorder, "/ %s %s", (yyvsp[-2].forms)->preorder, (yyvsp[0].forms)->preorder);
+
+            int post_len = strlen((yyvsp[-2].forms)->postorder) + strlen((yyvsp[0].forms)->postorder) + 4;
+            (yyval.forms)->postorder = (char*) malloc(post_len);
+            sprintf((yyval.forms)->postorder, "%s %s /", (yyvsp[-2].forms)->postorder, (yyvsp[0].forms)->postorder);
+            
+            free((yyvsp[-2].forms)->preorder); free((yyvsp[-2].forms)->postorder); free((yyvsp[-2].forms));
+            free((yyvsp[0].forms)->preorder); free((yyvsp[0].forms)->postorder); free((yyvsp[0].forms));
+        }
+#line 1233 "y.tab.c"
     break;
 
-  case 9: /* f: g POW f  */
-#line 77 "st.y"
-            {(yyval.node)=makeNode((yyvsp[-1].str),(yyvsp[-2].node),(yyvsp[0].node));}
-#line 1163 "st.tab.c"
-    break;
-
-  case 10: /* f: g  */
-#line 79 "st.y"
-           {(yyval.node)=(yyvsp[0].node);}
-#line 1169 "st.tab.c"
-    break;
-
-  case 11: /* g: OP e CL  */
-#line 81 "st.y"
-            {(yyval.node)=(yyvsp[-1].node);}
-#line 1175 "st.tab.c"
-    break;
-
-  case 12: /* g: ID  */
-#line 83 "st.y"
-           {(yyval.node)=makeNode((yyvsp[0].str),NULL,NULL);}
-#line 1181 "st.tab.c"
-    break;
-
-  case 13: /* g: VAL  */
-#line 85 "st.y"
-             {(yyval.node)=makeNode((yyvsp[0].str),NULL,NULL);}
-#line 1187 "st.tab.c"
+  case 8: /* expr: '(' expr ')'  */
+#line 119 "st.y"
+        {
+            (yyval.forms) = (yyvsp[-1].forms); /* Parentheses don't change anything, just pass the struct up */
+        }
+#line 1241 "y.tab.c"
     break;
 
 
-#line 1191 "st.tab.c"
+#line 1245 "y.tab.c"
 
       default: break;
     }
@@ -1380,91 +1434,15 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 89 "st.y"
+#line 124 "st.y"
 
 
-void inOrder(NODE* root)
-
-{
-
-        if(root)
-
-        {
-
-                inOrder(root->left);
-
-                cout<<root->val<<" ";
-
-                inOrder(root->right);
-
-        }
-
+int main(void) {
+    printf("Enter an infix expression and press Enter:\n");
+    yyparse();
+    return 0;
 }
 
-void postOrder(NODE* root)
-
-{
-
-        if(root)
-
-        {
-
-                postOrder(root->left);
-
-                postOrder(root->right);
-
-                cout<<root->val<<" ";
-
-        }
-
-}
-
-
-
-void preOrder(NODE* root)
-
-{
-
-        if(root)
-
-        {
-
-                cout<<root->val<<" ";
-
-                preOrder(root->left);
-
-                preOrder(root->right);
-
-        }
-
-}
-
-void yyerror(char *s)
-
-{
-
-printf("%s\n",s);
-
-}
-
-int main(void)
-
-{
-
-        yyparse();
-
-        cout<<"In Order:"<<endl;
-
-        inOrder(synTree);
-
-        cout<<endl<<"Pre Order:"<<endl;
-
-        preOrder(synTree);
-
-        cout<<endl<<"Post Order:"<<endl;
-
-        postOrder(synTree);
-
-        cout<<endl;
-
+void yyerror(char *s) {
+    fprintf(stderr, "Error: %s\n", s);
 }

@@ -1,175 +1,134 @@
+
+/* calc.y: YACC parser for BOTH preorder and postfix conversion */
 %{
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
-        #include<bits/stdc++.h>
+/* This struct will hold both expression forms */
+typedef struct ExpressionForms {
+    char *preorder;
+    char *postorder;
+} ExpressionForms;
 
-        using namespace std;
-
-        void yyerror(char *s);
-
-        int yylex();
-
-        typedef struct node
-
-        {
-
-                struct node *left,*right;
-
-                string val;
-
-                int label;
-
-        }NODE;
-
-        NODE* makeNode(string val, NODE* left , NODE* right)
-
-        {
-
-                NODE *temp=new NODE();
-
-                temp->val=val;
-
-                temp->left=left;
-
-                temp->right=right;
-
-                temp->label=0;
-
-                return temp;
-
-        }
-
-        NODE* synTree;
-
+void yyerror(char *s);
+int yylex(void);
 %}
 
-%token PL MI MUL DIV OP CL EQ ID VAL SC UNR POW
-
-%union{
-
-        typedef struct node NODE;
-
-        char *str;
-
-        NODE *node;
-
+/* Update the union to hold a pointer to our new struct */
+%union {
+    struct ExpressionForms *forms;
 }
 
-%type <node> s e t f g
+/* Update tokens and types to use the 'forms' struct pointer */
+%token <forms> NUM
+%type <forms> expr
 
-%type <str> PL MI MUL DIV OP CL EQ ID VAL SC UNR POW
+/* Operator precedence is unchanged */
+%left '+' '-'
+%left '*' '/'
 
 %%
 
-s : e {$$=$1;synTree=$$;}
+line: expr {
+              printf("Preorder:  %s\n", $1->preorder);
+              printf("Postorder: %s\n", $1->postorder);
+              
+              /* Free all the final allocated memory */
+              free($1->preorder);
+              free($1->postorder);
+              free($1);
+              
+              YYACCEPT;
+            }
+    ;
 
-e : e PL t {$$=makeNode($2,$1,$3);} |
+expr: NUM
+        {
+            $$ = $1; /* The lexer now provides the complete struct for a number */
+        }
+    | expr '+' expr
+        {
+            /* 1. Allocate a new struct for the result */
+            $$ = (ExpressionForms*) malloc(sizeof(ExpressionForms));
+            if (!$$) { yyerror("malloc failed"); exit(1); }
 
-         e MI t {$$=makeNode($2,$1,$3);} |
+            /* 2. Build the preorder string: op A B */
+            int pre_len = strlen($1->preorder) + strlen($3->preorder) + 4;
+            $$->preorder = (char*) malloc(pre_len);
+            sprintf($$->preorder, "+ %s %s", $1->preorder, $3->preorder);
 
-          t {$$=$1;};
+            /* 3. Build the postorder string: A B op */
+            int post_len = strlen($1->postorder) + strlen($3->postorder) + 4;
+            $$->postorder = (char*) malloc(post_len);
+            sprintf($$->postorder, "%s %s +", $1->postorder, $3->postorder);
+            
+            /* 4. Free the memory used by the child expressions */
+            free($1->preorder); free($1->postorder); free($1);
+            free($3->preorder); free($3->postorder); free($3);
+        }
+    | expr '-' expr
+        {
+            $$ = (ExpressionForms*) malloc(sizeof(ExpressionForms));
+            if (!$$) { yyerror("malloc failed"); exit(1); }
 
-t : t MUL f {$$=makeNode($2,$1,$3);}|
+            int pre_len = strlen($1->preorder) + strlen($3->preorder) + 4;
+            $$->preorder = (char*) malloc(pre_len);
+            sprintf($$->preorder, "- %s %s", $1->preorder, $3->preorder);
 
-         t DIV f {$$=makeNode($2,$1,$3);}|
+            int post_len = strlen($1->postorder) + strlen($3->postorder) + 4;
+            $$->postorder = (char*) malloc(post_len);
+            sprintf($$->postorder, "%s %s -", $1->postorder, $3->postorder);
+            
+            free($1->preorder); free($1->postorder); free($1);
+            free($3->preorder); free($3->postorder); free($3);
+        }
+    | expr '*' expr
+        {
+            $$ = (ExpressionForms*) malloc(sizeof(ExpressionForms));
+            if (!$$) { yyerror("malloc failed"); exit(1); }
 
-          f {$$=$1;};
+            int pre_len = strlen($1->preorder) + strlen($3->preorder) + 4;
+            $$->preorder = (char*) malloc(pre_len);
+            sprintf($$->preorder, "* %s %s", $1->preorder, $3->preorder);
 
-f : g POW f {$$=makeNode($2,$1,$3);} |
+            int post_len = strlen($1->postorder) + strlen($3->postorder) + 4;
+            $$->postorder = (char*) malloc(post_len);
+            sprintf($$->postorder, "%s %s *", $1->postorder, $3->postorder);
+            
+            free($1->preorder); free($1->postorder); free($1);
+            free($3->preorder); free($3->postorder); free($3);
+        }
+    | expr '/' expr
+        {
+            $$ = (ExpressionForms*) malloc(sizeof(ExpressionForms));
+            if (!$$) { yyerror("malloc failed"); exit(1); }
 
-         g {$$=$1;};
+            int pre_len = strlen($1->preorder) + strlen($3->preorder) + 4;
+            $$->preorder = (char*) malloc(pre_len);
+            sprintf($$->preorder, "/ %s %s", $1->preorder, $3->preorder);
 
-g : OP e CL {$$=$2;} |
-
-         ID{$$=makeNode($1,NULL,NULL);} |
-
-          VAL{$$=makeNode($1,NULL,NULL);} /*|
-
-           MI g{$$=makeNode($1,NULL,$2);} */;
+            int post_len = strlen($1->postorder) + strlen($3->postorder) + 4;
+            $$->postorder = (char*) malloc(post_len);
+            sprintf($$->postorder, "%s %s /", $1->postorder, $3->postorder);
+            
+            free($1->preorder); free($1->postorder); free($1);
+            free($3->preorder); free($3->postorder); free($3);
+        }
+    | '(' expr ')'
+        {
+            $$ = $2; /* Parentheses don't change anything, just pass the struct up */
+        }
+    ;
 
 %%
 
-void inOrder(NODE* root)
-
-{
-
-        if(root)
-
-        {
-
-                inOrder(root->left);
-
-                cout<<root->val<<" ";
-
-                inOrder(root->right);
-
-        }
-
+int main(void) {
+    printf("Enter an infix expression and press Enter:\n");
+    yyparse();
+    return 0;
 }
 
-void postOrder(NODE* root)
-
-{
-
-        if(root)
-
-        {
-
-                postOrder(root->left);
-
-                postOrder(root->right);
-
-                cout<<root->val<<" ";
-
-        }
-
-}
-
-
-
-void preOrder(NODE* root)
-
-{
-
-        if(root)
-
-        {
-
-                cout<<root->val<<" ";
-
-                preOrder(root->left);
-
-                preOrder(root->right);
-
-        }
-
-}
-
-void yyerror(char *s)
-
-{
-
-printf("%s\n",s);
-
-}
-
-int main(void)
-
-{
-
-        yyparse();
-
-        cout<<"In Order:"<<endl;
-
-        inOrder(synTree);
-
-        cout<<endl<<"Pre Order:"<<endl;
-
-        preOrder(synTree);
-
-        cout<<endl<<"Post Order:"<<endl;
-
-        postOrder(synTree);
-
-        cout<<endl;
-
+void yyerror(char *s) {
+    fprintf(stderr, "Error: %s\n", s);
 }

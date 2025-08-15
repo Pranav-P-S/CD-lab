@@ -1,39 +1,41 @@
+
+/* calc.l: Lexer with the shared struct definition */
 %{
+#include "y.tab.h"
+#include <stdlib.h>
+#include <string.h>
 
-        #include <bits/stdc++.h>
+/*
+ * ADD THIS DEFINITION HERE
+ * This makes the struct's layout known to the lexer.
+*/
+typedef struct ExpressionForms {
+    char *preorder;
+    char *postorder;
+} ExpressionForms;
 
-        #include "st.tab.h"
-
+void yyerror(char *);
 %}
 
-%option noyywrap
+%%
+[0-9]+      {
+                /* This code will now work because the struct is defined */
+                yylval.forms = (struct ExpressionForms*) malloc(sizeof(struct ExpressionForms));
+                if (!yylval.forms) { yyerror("malloc failed"); exit(1); }
+                
+                yylval.forms->preorder = strdup(yytext);
+                yylval.forms->postorder = strdup(yytext);
+
+                return NUM;
+            }
+[-+*/()]    { return yytext[0]; }
+[ \t]       ;
+\n          { return 0; }
+.           { yyerror("Invalid character"); }
 
 %%
 
-[a-zA-Z_][a-zA-Z_0-9]*  yylval.str=strdup(yytext);return ID ;
+int yywrap(void) {
+    return 1;
+}
 
-([0-9]*\.?[0-9]*)|(\".*?\")|(\'.\')     yylval.str=strdup(yytext);return VAL ;
-
-";"             yylval.str=strdup(yytext);return SC ;
-
-"+"             yylval.str=strdup(yytext);return PL ;
-
-"-"             yylval.str=strdup(yytext);return MI ;
-
-"*"             yylval.str=strdup(yytext);return MUL ;
-
-"/"             yylval.str=strdup(yytext);return DIV ;
-
-"="             yylval.str=strdup(yytext);return EQ ;
-
-"("             yylval.str=strdup(yytext);return OP ;
-
-")"             yylval.str=strdup(yytext);return CL ;
-
-"^"             yylval.str=strdup(yytext);return POW ;
-
-[\n \t]+        ;
-
-.               yylval.str=strdup(yytext);return UNR;
-
-%%

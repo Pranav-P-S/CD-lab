@@ -72,7 +72,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-int yylex();
+int yylex(void);
 void yyerror(const char *s);
 
 #line 79 "y.tab.c"
@@ -120,21 +120,12 @@ extern int yydebug;
     YYerror = 256,                 /* error  */
     YYUNDEF = 257,                 /* "invalid token"  */
     FOR = 258,                     /* FOR  */
-    INT = 259,                     /* INT  */
-    LPAREN = 260,                  /* LPAREN  */
-    RPAREN = 261,                  /* RPAREN  */
-    SEMICOLON = 262,               /* SEMICOLON  */
-    ASSIGN = 263,                  /* ASSIGN  */
-    LT = 264,                      /* LT  */
-    LE = 265,                      /* LE  */
-    GT = 266,                      /* GT  */
-    GE = 267,                      /* GE  */
-    EQ = 268,                      /* EQ  */
-    NE = 269,                      /* NE  */
-    INC = 270,                     /* INC  */
-    DEC = 271,                     /* DEC  */
-    NUMBER = 272,                  /* NUMBER  */
-    ID = 273                       /* ID  */
+    ID = 259,                      /* ID  */
+    NUM = 260,                     /* NUM  */
+    RELOP = 261,                   /* RELOP  */
+    ASSIGN = 262,                  /* ASSIGN  */
+    PLUSPLUS = 263,                /* PLUSPLUS  */
+    MINUSMINUS = 264               /* MINUSMINUS  */
   };
   typedef enum yytokentype yytoken_kind_t;
 #endif
@@ -144,21 +135,12 @@ extern int yydebug;
 #define YYerror 256
 #define YYUNDEF 257
 #define FOR 258
-#define INT 259
-#define LPAREN 260
-#define RPAREN 261
-#define SEMICOLON 262
-#define ASSIGN 263
-#define LT 264
-#define LE 265
-#define GT 266
-#define GE 267
-#define EQ 268
-#define NE 269
-#define INC 270
-#define DEC 271
-#define NUMBER 272
-#define ID 273
+#define ID 259
+#define NUM 260
+#define RELOP 261
+#define ASSIGN 262
+#define PLUSPLUS 263
+#define MINUSMINUS 264
 
 /* Value type.  */
 #if ! defined YYSTYPE && ! defined YYSTYPE_IS_DECLARED
@@ -183,32 +165,24 @@ enum yysymbol_kind_t
   YYSYMBOL_YYerror = 1,                    /* error  */
   YYSYMBOL_YYUNDEF = 2,                    /* "invalid token"  */
   YYSYMBOL_FOR = 3,                        /* FOR  */
-  YYSYMBOL_INT = 4,                        /* INT  */
-  YYSYMBOL_LPAREN = 5,                     /* LPAREN  */
-  YYSYMBOL_RPAREN = 6,                     /* RPAREN  */
-  YYSYMBOL_SEMICOLON = 7,                  /* SEMICOLON  */
-  YYSYMBOL_ASSIGN = 8,                     /* ASSIGN  */
-  YYSYMBOL_LT = 9,                         /* LT  */
-  YYSYMBOL_LE = 10,                        /* LE  */
-  YYSYMBOL_GT = 11,                        /* GT  */
-  YYSYMBOL_GE = 12,                        /* GE  */
-  YYSYMBOL_EQ = 13,                        /* EQ  */
-  YYSYMBOL_NE = 14,                        /* NE  */
-  YYSYMBOL_INC = 15,                       /* INC  */
-  YYSYMBOL_DEC = 16,                       /* DEC  */
-  YYSYMBOL_NUMBER = 17,                    /* NUMBER  */
-  YYSYMBOL_ID = 18,                        /* ID  */
-  YYSYMBOL_YYACCEPT = 19,                  /* $accept  */
-  YYSYMBOL_stmt = 20,                      /* stmt  */
-  YYSYMBOL_init_opt = 21,                  /* init_opt  */
-  YYSYMBOL_cond_opt = 22,                  /* cond_opt  */
-  YYSYMBOL_inc_opt = 23,                   /* inc_opt  */
-  YYSYMBOL_declaration = 24,               /* declaration  */
-  YYSYMBOL_expr = 25,                      /* expr  */
-  YYSYMBOL_assignment = 26,                /* assignment  */
-  YYSYMBOL_comparison = 27,                /* comparison  */
-  YYSYMBOL_incdec = 28,                    /* incdec  */
-  YYSYMBOL_relop = 29                      /* relop  */
+  YYSYMBOL_ID = 4,                         /* ID  */
+  YYSYMBOL_NUM = 5,                        /* NUM  */
+  YYSYMBOL_RELOP = 6,                      /* RELOP  */
+  YYSYMBOL_ASSIGN = 7,                     /* ASSIGN  */
+  YYSYMBOL_PLUSPLUS = 8,                   /* PLUSPLUS  */
+  YYSYMBOL_MINUSMINUS = 9,                 /* MINUSMINUS  */
+  YYSYMBOL_10_ = 10,                       /* '('  */
+  YYSYMBOL_11_ = 11,                       /* ';'  */
+  YYSYMBOL_12_ = 12,                       /* ')'  */
+  YYSYMBOL_13_ = 13,                       /* '{'  */
+  YYSYMBOL_14_ = 14,                       /* '}'  */
+  YYSYMBOL_YYACCEPT = 15,                  /* $accept  */
+  YYSYMBOL_stmt = 16,                      /* stmt  */
+  YYSYMBOL_end_stmt = 17,                  /* end_stmt  */
+  YYSYMBOL_assign_stmt = 18,               /* assign_stmt  */
+  YYSYMBOL_inc_stmt = 19,                  /* inc_stmt  */
+  YYSYMBOL_expr = 20,                      /* expr  */
+  YYSYMBOL_cond = 21                       /* cond  */
 };
 typedef enum yysymbol_kind_t yysymbol_kind_t;
 
@@ -536,19 +510,19 @@ union yyalloc
 /* YYFINAL -- State number of the termination state.  */
 #define YYFINAL  4
 /* YYLAST -- Last index in YYTABLE.  */
-#define YYLAST   26
+#define YYLAST   28
 
 /* YYNTOKENS -- Number of terminals.  */
-#define YYNTOKENS  19
+#define YYNTOKENS  15
 /* YYNNTS -- Number of nonterminals.  */
-#define YYNNTS  11
+#define YYNNTS  7
 /* YYNRULES -- Number of rules.  */
-#define YYNRULES  26
+#define YYNRULES  13
 /* YYNSTATES -- Number of states.  */
-#define YYNSTATES  37
+#define YYNSTATES  32
 
 /* YYMAXUTOK -- Last valid token kind.  */
-#define YYMAXUTOK   273
+#define YYMAXUTOK   264
 
 
 /* YYTRANSLATE(TOKEN-NUM) -- Symbol number corresponding to TOKEN-NUM
@@ -566,15 +540,15 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
+      10,    12,     2,     2,     2,     2,     2,     2,     2,     2,
+       2,     2,     2,     2,     2,     2,     2,     2,     2,    11,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
-       2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
+       2,     2,     2,    13,     2,    14,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
@@ -588,17 +562,15 @@ static const yytype_int8 yytranslate[] =
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     2,     2,     2,     2,
        2,     2,     2,     2,     2,     2,     1,     2,     3,     4,
-       5,     6,     7,     8,     9,    10,    11,    12,    13,    14,
-      15,    16,    17,    18
+       5,     6,     7,     8,     9
 };
 
 #if YYDEBUG
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
 static const yytype_int8 yyrline[] =
 {
-       0,    17,    17,    21,    22,    23,    26,    27,    30,    31,
-      34,    35,    38,    39,    40,    43,    44,    47,    48,    51,
-      52,    55,    56,    57,    58,    59,    60
+       0,    13,    13,    21,    22,    26,    27,    32,    33,    34,
+      38,    39,    43,    44
 };
 #endif
 
@@ -614,11 +586,10 @@ static const char *yysymbol_name (yysymbol_kind_t yysymbol) YY_ATTRIBUTE_UNUSED;
    First, the terminals, then, starting at YYNTOKENS, nonterminals.  */
 static const char *const yytname[] =
 {
-  "\"end of file\"", "error", "\"invalid token\"", "FOR", "INT", "LPAREN",
-  "RPAREN", "SEMICOLON", "ASSIGN", "LT", "LE", "GT", "GE", "EQ", "NE",
-  "INC", "DEC", "NUMBER", "ID", "$accept", "stmt", "init_opt", "cond_opt",
-  "inc_opt", "declaration", "expr", "assignment", "comparison", "incdec",
-  "relop", YY_NULLPTR
+  "\"end of file\"", "error", "\"invalid token\"", "FOR", "ID", "NUM",
+  "RELOP", "ASSIGN", "PLUSPLUS", "MINUSMINUS", "'('", "';'", "')'", "'{'",
+  "'}'", "$accept", "stmt", "end_stmt", "assign_stmt", "inc_stmt", "expr",
+  "cond", YY_NULLPTR
 };
 
 static const char *
@@ -628,7 +599,7 @@ yysymbol_name (yysymbol_kind_t yysymbol)
 }
 #endif
 
-#define YYPACT_NINF (-24)
+#define YYPACT_NINF (-11)
 
 #define yypact_value_is_default(Yyn) \
   ((Yyn) == YYPACT_NINF)
@@ -642,10 +613,10 @@ yysymbol_name (yysymbol_kind_t yysymbol)
    STATE-NUM.  */
 static const yytype_int8 yypact[] =
 {
-       3,     2,     8,    -4,   -24,    -9,     7,     4,   -24,   -24,
-     -24,   -24,   -24,     5,   -15,   -24,   -24,   -24,   -24,   -24,
-     -24,   -24,   -24,   -13,    -6,     9,   -24,   -24,   -24,   -24,
-      17,   -24,   -24,    -6,    19,   -24,   -24
+       0,    -8,    11,    12,   -11,    -3,     6,    13,     4,    14,
+       4,   -11,   -11,   -11,    15,     8,   -11,    10,    18,   -11,
+     -11,    -2,    16,     4,   -11,   -11,    -1,   -11,   -11,     9,
+     -11,   -11
 };
 
 /* YYDEFACT[STATE-NUM] -- Default reduction number in state STATE-NUM.
@@ -653,24 +624,22 @@ static const yytype_int8 yypact[] =
    means the default is an error.  */
 static const yytype_int8 yydefact[] =
 {
-       0,     0,     0,     3,     1,     0,     0,     0,     5,     4,
-      12,    13,    14,    11,     0,    21,    22,    23,    24,    25,
-      26,    19,    20,     0,     6,     0,    15,    16,    17,    18,
-       0,     7,    10,     8,     0,     9,     2
+       0,     0,     0,     0,     1,     0,     0,     0,     0,     0,
+       0,    10,    11,     6,     0,     0,     5,     0,     0,    12,
+      13,     0,     0,     0,     8,     9,     0,     7,     4,     0,
+       2,     3
 };
 
 /* YYPGOTO[NTERM-NUM].  */
 static const yytype_int8 yypgoto[] =
 {
-     -24,   -24,   -24,   -24,   -24,   -24,   -23,   -24,   -24,   -24,
-     -24
+     -11,   -11,   -11,   -11,   -11,   -10,   -11
 };
 
 /* YYDEFGOTO[NTERM-NUM].  */
 static const yytype_int8 yydefgoto[] =
 {
-       0,     2,     7,    30,    34,     8,     9,    10,    11,    12,
-      23
+       0,     2,    30,     6,    22,    13,    15
 };
 
 /* YYTABLE[YYPACT[STATE-NUM]] -- What to do in state STATE-NUM.  If
@@ -678,42 +647,40 @@ static const yytype_int8 yydefgoto[] =
    number is the opposite.  If YYTABLE_NINF, syntax error.  */
 static const yytype_int8 yytable[] =
 {
-       5,    31,    26,    27,    28,    29,     1,     3,     4,    13,
-      35,    24,     6,    25,     6,    14,    15,    16,    17,    18,
-      19,    20,    21,    22,    33,    36,    32
+      16,     7,     3,     1,     8,    23,    24,    25,    11,    12,
+      28,     4,    29,    27,    19,    20,     5,     9,    14,    18,
+      10,    17,    21,    31,     0,     0,     0,     0,    26
 };
 
 static const yytype_int8 yycheck[] =
 {
-       4,    24,    17,    18,    17,    18,     3,     5,     0,    18,
-      33,     7,    18,     8,    18,     8,     9,    10,    11,    12,
-      13,    14,    15,    16,     7,     6,    17
+      10,     4,    10,     3,     7,     7,     8,     9,     4,     5,
+      11,     0,    13,    23,     4,     5,     4,    11,     4,    11,
+       7,     6,     4,    14,    -1,    -1,    -1,    -1,    12
 };
 
 /* YYSTOS[STATE-NUM] -- The symbol kind of the accessing symbol of
    state STATE-NUM.  */
 static const yytype_int8 yystos[] =
 {
-       0,     3,    20,     5,     0,     4,    18,    21,    24,    25,
-      26,    27,    28,    18,     8,     9,    10,    11,    12,    13,
-      14,    15,    16,    29,     7,     8,    17,    18,    17,    18,
-      22,    25,    17,     7,    23,    25,     6
+       0,     3,    16,    10,     0,     4,    18,     4,     7,    11,
+       7,     4,     5,    20,     4,    21,    20,     6,    11,     4,
+       5,     4,    19,     7,     8,     9,    12,    20,    11,    13,
+      17,    14
 };
 
 /* YYR1[RULE-NUM] -- Symbol kind of the left-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr1[] =
 {
-       0,    19,    20,    21,    21,    21,    22,    22,    23,    23,
-      24,    24,    25,    25,    25,    26,    26,    27,    27,    28,
-      28,    29,    29,    29,    29,    29,    29
+       0,    15,    16,    17,    17,    18,    18,    19,    19,    19,
+      20,    20,    21,    21
 };
 
 /* YYR2[RULE-NUM] -- Number of symbols on the right-hand side of rule RULE-NUM.  */
 static const yytype_int8 yyr2[] =
 {
-       0,     2,     8,     0,     1,     1,     0,     1,     0,     1,
-       4,     2,     1,     1,     1,     3,     3,     3,     3,     2,
-       2,     1,     1,     1,     1,     1,     1
+       0,     2,     9,     2,     1,     4,     3,     3,     2,     2,
+       1,     1,     3,     3
 };
 
 
@@ -1176,14 +1143,17 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
-  case 2: /* stmt: FOR LPAREN init_opt SEMICOLON cond_opt SEMICOLON inc_opt RPAREN  */
-#line 18 "for.y"
-       { printf("Valid FOR statement syntax\n"); }
-#line 1183 "y.tab.c"
+  case 2: /* stmt: FOR '(' assign_stmt ';' cond ';' inc_stmt ')' end_stmt  */
+#line 14 "for.y"
+    {
+        printf("Valid FOR loop syntax\n");
+        return 0;
+    }
+#line 1153 "y.tab.c"
     break;
 
 
-#line 1187 "y.tab.c"
+#line 1157 "y.tab.c"
 
       default: break;
     }
@@ -1376,16 +1346,15 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 62 "for.y"
+#line 46 "for.y"
 
-
-int main() {
-    printf("Enter a FOR statement:\n");
-    if (yyparse() == 0)
-        printf("Parsing completed successfully.\n");
-    return 0;
-}
 
 void yyerror(const char *s) {
-    printf("Error: %s\n", s);
+    printf("Syntax Error: %s\n", s);
+}
+
+int main() {
+    printf("Enter a FOR loop:\n");
+    yyparse();
+    return 0;
 }
