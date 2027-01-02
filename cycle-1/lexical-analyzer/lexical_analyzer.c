@@ -1,105 +1,81 @@
-#include <stdio.h>
-#include <stdlib.h>
+// Splits a source file into keywords, identifiers, numbers, operators and symbols.
+#include <stdbool.h>
 #include <string.h>
-#include <ctype.h>
+#include "../../common/input.h"
 
-const char *keywords[] = {
-    "int", "float", "char", "if", "else", "while", "for", "return", "void"};
+#define MAX_TOKEN 100
 
-int isKeyword(const char *word)
+static const char *const keywords[] = {"int",   "float", "char",   "if",  "else",
+                                       "while", "for",   "return", "void"};
+
+static bool is_keyword(const char *word)
 {
-    for (int i = 0; i < sizeof(keywords) / sizeof(keywords[0]); i++)
-    {
+    for (size_t i = 0; i < sizeof keywords / sizeof keywords[0]; i++)
         if (strcmp(word, keywords[i]) == 0)
-            return 1;
-    }
-    return 0;
+            return true;
+    return false;
 }
 
-int isOperator(char ch)
+static bool is_word_char(int ch)
 {
-    return (ch == '+' || ch == '-' || ch == '*' || ch == '/' || ch == '=');
+    return isalnum(ch) || ch == '_';
 }
 
-int isSymbol(char ch)
+static bool is_digit_char(int ch)
 {
-    return (ch == ';' || ch == ',' || ch == '(' || ch == ')' || ch == '{' || ch == '}');
+    return isdigit(ch);
 }
 
-void lexicalAnalyzer(FILE *fp)
+// Reads the rest of a token that starts with `ch`. Longer tokens are cut to fit.
+static void read_token(FILE *file, int ch, bool (*belongs)(int), char token[MAX_TOKEN])
 {
-    char ch;
-    char token[100];
-    int i = 0;
-
-    while ((ch = fgetc(fp)) != EOF)
+    int length = 0;
+    while (ch != EOF && belongs(ch))
     {
+        if (length < MAX_TOKEN - 1)
+            token[length++] = (char)ch;
+        ch = fgetc(file);
+    }
+    token[length] = '\0';
+    ungetc(ch, file);
+}
 
-        if (ch == ' ' || ch == '\t' || ch == '\n')
+static void analyze(FILE *file)
+{
+    char token[MAX_TOKEN];
+    int ch; // int, so that EOF differs from every character
+    while ((ch = fgetc(file)) != EOF)
+    {
+        if (isspace(ch))
             continue;
-
         if (isalpha(ch) || ch == '_')
         {
-            i = 0;
-            while (isalnum(ch) || ch == '_')
-            {
-                token[i++] = ch;
-                ch = fgetc(fp);
-            }
-            token[i] = '\0';
-            ungetc(ch, fp);
-            if (isKeyword(token))
-                printf("Keyword: %s\n", token);
-            else
-                printf("Identifier: %s\n", token);
+            read_token(file, ch, is_word_char, token);
+            printf("%s: %s\n", is_keyword(token) ? "Keyword" : "Identifier", token);
         }
-
         else if (isdigit(ch))
         {
-            i = 0;
-            while (isdigit(ch))
-            {
-                token[i++] = ch;
-                ch = fgetc(fp);
-            }
-            token[i] = '\0';
-            ungetc(ch, fp);
+            read_token(file, ch, is_digit_char, token);
             printf("Number: %s\n", token);
         }
-
-        else if (isOperator(ch))
-        {
+        else if (ch != '\0' && strchr("+-*/=", ch))
             printf("Operator: %c\n", ch);
-        }
-
-        else if (isSymbol(ch))
-        {
+        else if (ch != '\0' && strchr(";,(){}", ch))
             printf("Symbol: %c\n", ch);
-        }
-
         else
-        {
             printf("Unknown character: %c\n", ch);
-        }
     }
 }
 
-int main()
+int main(void)
 {
-    char filename[100];
+    char filename[256];
     printf("Enter file name: ");
-    scanf("%s", filename);
+    read_word(filename, sizeof filename);
 
-    FILE *fp = fopen(filename, "r");
-    if (fp == NULL)
-    {
-        perror("Error opening file");
-        return 1;
-    }
-
+    FILE *file = open_file(filename, "r");
     printf("Lexical Analysis Output:\n\n");
-    lexicalAnalyzer(fp);
-
-    fclose(fp);
+    analyze(file);
+    fclose(file);
     return 0;
 }

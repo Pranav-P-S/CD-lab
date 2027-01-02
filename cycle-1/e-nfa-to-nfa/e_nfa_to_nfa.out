@@ -1,21 +1,7 @@
-Enter the number of alphabets: 3
-NOTE: [Use 'e' for epsilon, and make sure it's the LAST character if present]
+Enter the number of alphabets: NOTE: [Use 'e' for epsilon]
 Enter the alphabets:
-0
-1
-e
-Enter the number of states (e.g., 3 for states 0, 1, 2): 3
-Enter the start state: 0
-Enter the number of final states: 1
-Enter the final states:
-2
-Enter number of transitions: 5
-NOTE: [Enter transitions in the form: <from_state> <symbol> <to_state>]
-0 0 0
-0 e 1
-1 1 1
-1 e 2
-2 0 2
+Enter the number of states (e.g., 3 for states 0, 1, 2): Enter the start state: Enter the number of final states: Enter the final states:
+Enter number of transitions: NOTE: [Enter transitions in the form: <from_state> <symbol> <to_state>]
 
 --- Epsilon Closures ---
 E(0) = { 0 1 2 }

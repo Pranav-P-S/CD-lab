@@ -1,74 +1,64 @@
-#include <stdio.h>
-#include <string.h>
-#include <ctype.h>
+// Recursive descent parser with one function per non-terminal:
+//   E  -> T E'      E' -> + T E' | epsilon
+//   T  -> F T'      T' -> * F T' | epsilon
+//   F  -> ( E ) | id        where id is a single letter or digit
+#include <stdbool.h>
+#include "../../common/input.h"
 
-char *input;
-int i = 0;
-int error = 0;
+static const char *input; // next symbol to read
 
-void E();
-void E_prime();
-void T();
-void T_prime();
-void F();
+static bool parse_e(void);
 
-void match(char expected) {
-    if (input[i] == expected) {
-        i++;
-    } else {
-        error = 1;
-    }
+static bool match(char expected)
+{
+    if (*input != expected)
+        return false;
+    input++;
+    return true;
 }
 
-void F() {
-    if (input[i] == '(') {
-        match('(');
-        E();
-        match(')');
-    } else if (isalnum(input[i])) {
-        i++; // Assuming 'id' is any alphanumeric char
-    } else {
-        error = 1;
-    }
+static bool parse_f(void)
+{
+    if (match('('))
+        return parse_e() && match(')');
+    if (!isalnum((unsigned char)*input))
+        return false;
+    input++;
+    return true;
 }
 
-void T_prime() {
-    if (input[i] == '*') {
-        match('*');
-        F();
-        T_prime();
-    }
+static bool parse_t_prime(void)
+{
+    return !match('*') || (parse_f() && parse_t_prime());
 }
 
-void T() {
-    F();
-    T_prime();
+static bool parse_t(void)
+{
+    return parse_f() && parse_t_prime();
 }
 
-void E_prime() {
-    if (input[i] == '+') {
-        match('+');
-        T();
-        E_prime();
-    }
+static bool parse_e_prime(void)
+{
+    return !match('+') || (parse_t() && parse_e_prime());
 }
 
-void E() {
-    T();
-    E_prime();
+static bool parse_e(void)
+{
+    return parse_t() && parse_e_prime();
 }
 
-int main() {
-    char buffer[50];
+int main(void)
+{
+    char buffer[100];
     printf("Enter an expression: ");
-    scanf("%s", buffer);
+    read_word(buffer, sizeof buffer);
     input = buffer;
-    E();
 
-    if (strlen(input) == i && error == 0) {
-        printf("\nString is successfully parsed.\n");
-    } else {
+    if (!parse_e() || *input != '\0')
+    {
         printf("\nError in parsing string.\n");
+        return 1;
     }
+    printf("\nString is successfully parsed.\n");
     return 0;
 }

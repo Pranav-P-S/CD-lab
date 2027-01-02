@@ -1,19 +1,18 @@
+/* Tokens for the header of a C for loop. */
 %{
-#include "y.tab.h"
+#include "for_loop_syntax.tab.h"
 %}
 
-%%
-"for"               { return FOR; }
-"++"                { return PLUSPLUS; }
-"--"                { return MINUSMINUS; }
-"="|"+="|"-="|"*="|"/="|"\%="  { return ASSIGN; }
-"=="|"<"|">"|"<="|">=" { return RELOP; }
-[0-9]+              { return NUM; }
-[a-zA-Z_][a-zA-Z0-9_]*  { return ID; }
-[ \t\n]+            { /* ignore whitespace */ }
-.                   { return yytext[0]; }
-%%
+%option noyywrap nounput noinput
 
-int yywrap(void) {
-    return 0;
-}
+%%
+"for"                           { return FOR; }
+"++"                            { return PLUSPLUS; }
+"--"                            { return MINUSMINUS; }
+"="|"+="|"-="|"*="|"/="|"%="    { return ASSIGN; }
+"=="|"!="|"<"|">"|"<="|">="     { return RELOP; }
+[0-9]+                          { return NUM; }
+[a-zA-Z_][a-zA-Z0-9_]*          { return ID; }
+[ \t\r\n]+                      ;
+.                               { return (unsigned char)yytext[0]; }
+%%

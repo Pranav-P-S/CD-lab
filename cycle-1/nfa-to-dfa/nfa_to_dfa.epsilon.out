@@ -1,0 +1,8 @@
+Enter number of alphabets: Enter the alphabets (e for epsilon):
+Enter number of states: Enter number of transitions: Enter transitions (from symbol to):
+Enter the start state: Enter number of final states: Enter final states: 
+DFA Transition Table:
+---------------------
+	a	b	
+*{q0 q1 q2}	{q0 q1 q2}	{q1 q2}	
+*{q1 q2}	-	{q1 q2}	

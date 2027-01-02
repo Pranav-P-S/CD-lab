@@ -1,0 +1,11 @@
+Enter the string: 
+STACK	INPUT	ACTION
+$	i+*i$
+$i	+*i$	SHIFT
+$E	+*i$	REDUCE E->i
+$E+	*i$	SHIFT
+$E+*	i$	SHIFT
+$E+*i	$	SHIFT
+$E+*E	$	REDUCE E->i
+
+Syntax Error

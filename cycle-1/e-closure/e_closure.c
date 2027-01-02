@@ -1,130 +1,92 @@
-#include <stdio.h>
-#include <stdlib.h>
+// Finds the epsilon closure of every state of an NFA. States are numbered from 1.
+#include <stdbool.h>
+#include "../../common/input.h"
 
-struct node
+#define MAX_STATES 20
+#define MAX_ALPHABET 20
+#define EPSILON 'e'
+
+typedef struct
 {
-    int st;
-    struct node *link;
-};
+    int states[MAX_STATES];
+    int count;
+} StateList;
 
-void findclosure(int x, int sta);
-void insert_trantbl(int r, char c, int s);
-int findalpha(char c);
-void print_e_closure(int i);
+static char alphabet[MAX_ALPHABET];
+static int alphabet_size;
+static int state_count;
+static bool epsilon_move[MAX_STATES + 1][MAX_STATES + 1];
 
-static int set[20], nostate, noalpha, s, notransition;
-static int buffer[20];
-static int e_closure[20][20];
-char alphabet[20];
-struct node *transition[20][20] = {NULL};
-int c;
-
-int main()
+static void read_alphabet(void)
 {
-    int i, j, from, to;
-    char symbol;
-
-    for (i = 0; i < 20; i++)
-        for (j = 0; j < 20; j++)
-            e_closure[i][j] = -1;
-
     printf("Enter the number of alphabets: ");
-    scanf("%d", &noalpha);
-
+    alphabet_size = read_int(1, MAX_ALPHABET);
     printf("NOTE:- [Use letter 'e' as epsilon]\n");
-    printf("NOTE:- [e must be the last character if it is present]\n");
-
     printf("\nEnter alphabets:\n");
-    for (i = 0; i < noalpha; i++)
-    {
-        scanf(" %c", &alphabet[i]);
-    }
+    for (int i = 0; i < alphabet_size; i++)
+        alphabet[i] = read_char();
+}
 
-    printf("\nEnter the number of states: ");
-    scanf("%d", &nostate);
+static bool in_alphabet(char symbol)
+{
+    for (int i = 0; i < alphabet_size; i++)
+        if (alphabet[i] == symbol)
+            return true;
+    return false;
+}
 
+static void read_transitions(void)
+{
     printf("Enter number of transitions: ");
-    scanf("%d", &notransition);
-
+    int count = read_int(0, MAX_STATES * MAX_STATES * MAX_ALPHABET);
     printf("NOTE:- [Transition format: state1 alphabet state2]\n");
     printf("NOTE:- [State numbers must be >= 1]\n");
     printf("\nEnter transitions:\n");
 
-    for (i = 0; i < notransition; i++)
+    for (int i = 0; i < count; i++)
     {
-        scanf("%d %c %d", &from, &symbol, &to);
-        insert_trantbl(from, symbol, to);
+        int from = read_int(1, state_count);
+        char symbol = read_char();
+        int to = read_int(1, state_count);
+        if (!in_alphabet(symbol))
+            input_error("the symbol is not in the alphabet");
+        // Only epsilon moves matter for the closure
+        if (symbol == EPSILON)
+            epsilon_move[from][to] = true;
     }
+}
+
+static void find_closure(int state, bool visited[], StateList *closure)
+{
+    visited[state] = true;
+    closure->states[closure->count++] = state;
+    for (int next = 1; next <= state_count; next++)
+        if (epsilon_move[state][next] && !visited[next])
+            find_closure(next, visited, closure);
+}
+
+static void print_closure(int state)
+{
+    bool visited[MAX_STATES + 1] = {false};
+    StateList closure = {.count = 0};
+    find_closure(state, visited, &closure);
+
+    printf("e-closure(q%d): {", state);
+    for (int i = 0; i < closure.count; i++)
+        printf("%sq%d", i > 0 ? ", " : "", closure.states[i]);
+    printf("}\n");
+}
+
+int main(void)
+{
+    read_alphabet();
+    printf("\nEnter the number of states: ");
+    state_count = read_int(1, MAX_STATES);
+    read_transitions();
 
     printf("\nE-closures of states:\n");
     printf("----------------------\n");
-
-    for (i = 1; i <= nostate; i++)
-    {
-        c = 0;
-        for (j = 0; j < 20; j++)
-            buffer[j] = 0;
-        findclosure(i, i);
-        printf("e-closure(q%d): ", i);
-        print_e_closure(i);
-        printf("\n");
-    }
-
+    for (int state = 1; state <= state_count; state++)
+        print_closure(state);
     return 0;
-}
-
-void findclosure(int x, int sta)
-{
-    if (buffer[x])
-        return;
-
-    e_closure[sta][c++] = x;
-    buffer[x] = 1;
-
-    if (alphabet[noalpha - 1] == 'e' && transition[x][noalpha - 1] != NULL)
-    {
-        struct node *temp = transition[x][noalpha - 1];
-        while (temp != NULL)
-        {
-            findclosure(temp->st, sta);
-            temp = temp->link;
-        }
-    }
-}
-
-void insert_trantbl(int r, char c, int s)
-{
-    int j = findalpha(c);
-    if (j == 999)
-    {
-        printf("Invalid alphabet: %c\n", c);
-        exit(1);
-    }
-
-    struct node *temp = (struct node *)malloc(sizeof(struct node));
-    temp->st = s;
-    temp->link = transition[r][j];
-    transition[r][j] = temp;
-}
-
-int findalpha(char c)
-{
-    for (int i = 0; i < noalpha; i++)
-    {
-        if (alphabet[i] == c)
-            return i;
-    }
-    return 999;
-}
-
-void print_e_closure(int i)
-{
-    printf("{");
-    for (int j = 0; e_closure[i][j] != -1; j++)
-    {
-        printf("q%d", e_closure[i][j]);
-        if (e_closure[i][j + 1] != -1)
-            printf(", ");
-    }
-    printf("}");
 }

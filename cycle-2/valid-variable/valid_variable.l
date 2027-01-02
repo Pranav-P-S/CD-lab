@@ -1,14 +1,13 @@
+/* Tokens for the variable checker: a letter followed by letters or digits is a name. */
 %{
-#include "y.tab.h"
+#include "valid_variable.tab.h"
 %}
 
-%%
-[a-zA-Z][a-zA-Z0-9]*   { return IDENTIFIER; }
-.                      { return INVALID; }
-\n                     { return 0; }  // End of input on newline
-%%
+%option noyywrap nounput noinput
 
-int yywrap() {
-    return 1;
-}
-
+%%
+[a-zA-Z][a-zA-Z0-9]*    { return IDENTIFIER; }
+\r                      ;
+\n                      { return 0; }   /* end of input */
+.                       { return (unsigned char)yytext[0]; }
+%%

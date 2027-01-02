@@ -1,41 +1,14 @@
-
-/* calc.l: Lexer with the shared struct definition */
+/* Tokens for the infix converter: whole numbers, operators and brackets. */
 %{
-#include "y.tab.h"
-#include <stdlib.h>
-#include <string.h>
-
-/*
- * ADD THIS DEFINITION HERE
- * This makes the struct's layout known to the lexer.
-*/
-typedef struct ExpressionForms {
-    char *preorder;
-    char *postorder;
-} ExpressionForms;
-
-void yyerror(char *);
+#include "bnf_to_yacc.tab.h"
 %}
 
-%%
-[0-9]+      {
-                /* This code will now work because the struct is defined */
-                yylval.forms = (struct ExpressionForms*) malloc(sizeof(struct ExpressionForms));
-                if (!yylval.forms) { yyerror("malloc failed"); exit(1); }
-                
-                yylval.forms->preorder = strdup(yytext);
-                yylval.forms->postorder = strdup(yytext);
+%option noyywrap nounput noinput
 
-                return NUM;
-            }
+%%
+[0-9]+      { yylval.forms = new_number(yytext); return NUM; }
 [-+*/()]    { return yytext[0]; }
-[ \t]       ;
+[ \t\r]     ;
 \n          { return 0; }
-.           { yyerror("Invalid character"); }
-
+.           { yyerror("Invalid character"); return YYerror; }
 %%
-
-int yywrap(void) {
-    return 1;
-}
-

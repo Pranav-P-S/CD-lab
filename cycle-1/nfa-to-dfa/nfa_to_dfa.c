@@ -1,292 +1,177 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+// Converts an NFA, with or without epsilon moves, into a DFA by subset construction.
+#include <stdbool.h>
+#include "../../common/input.h"
 
-#define MAX 20
+#define MAX_STATES 20
+#define MAX_ALPHABET 20
+#define MAX_DFA_STATES 1024
+#define EPSILON 'e'
 
-char tran[MAX][MAX][MAX];
+// A set of NFA states, one bit per state
+typedef unsigned int StateSet;
 
-int eclosure[MAX][MAX];
-int closurecount[MAX];
+static char alphabet[MAX_ALPHABET];
+static int alphabet_size;
+static int state_count;
+static int start_state;
+static StateSet final_states;
+static StateSet move[MAX_STATES][MAX_ALPHABET];
+static StateSet epsilon_move[MAX_STATES];
+static StateSet closure[MAX_STATES];
 
-int dfastate[MAX][MAX];
-int dfastatecount[MAX];
+static StateSet dfa_states[MAX_DFA_STATES];
+static int dfa_state_count;
+static int dfa[MAX_DFA_STATES][MAX_ALPHABET]; // -1 means no transition
 
-char input[MAX];
-int n_alpha, n_state, n_trans, start, n_final;
-int final[MAX];
-
-int dfa[MAX][MAX];
-int dfa_state_total = 0;
-
-int is_final_state(int state)
+static bool contains(StateSet set, int state)
 {
-    for (int i = 0; i < n_final; i++)
-    {
-        if (final[i] == state)
-            return 1;
-    }
-    return 0;
+    return set >> state & 1u;
 }
 
-int find_alpha_index(char ch)
+// Stores the input symbols. Epsilon is not one of them, so it gets no DFA column.
+static void read_alphabet(void)
 {
-    for (int i = 0; i < n_alpha; i++)
+    printf("Enter number of alphabets: ");
+    int count = read_int(1, MAX_ALPHABET);
+    printf("Enter the alphabets (e for epsilon):\n");
+    for (int i = 0; i < count; i++)
     {
-        if (input[i] == ch)
-            return i;
-    }
-    return -1;
-}
-
-void add_transition(int from, int to, char symbol)
-{
-    if (strchr(tran[from][to], symbol) == NULL)
-    {
-        int len = strlen(tran[from][to]);
-        tran[from][to][len] = symbol;
-        tran[from][to][len + 1] = '\0';
+        char symbol = read_char();
+        if (symbol != EPSILON)
+            alphabet[alphabet_size++] = symbol;
     }
 }
 
-void compute_eclosure()
+static void add_transition(int from, char symbol, int to)
 {
-    for (int i = 0; i < n_state; i++)
+    if (symbol == EPSILON)
     {
-        int visited[MAX] = {0}, stack[MAX], top = -1;
-        eclosure[i][0] = i;
-        closurecount[i] = 1;
-        visited[i] = 1;
-        stack[++top] = i;
-
-        while (top >= 0)
+        epsilon_move[from] |= 1u << to;
+        return;
+    }
+    for (int i = 0; i < alphabet_size; i++)
+        if (alphabet[i] == symbol)
         {
-            int curr = stack[top--];
-            for (int j = 0; j < n_state; j++)
-            {
-                if (strchr(tran[curr][j], 'e') && !visited[j])
-                {
-                    eclosure[i][closurecount[i]++] = j;
-                    visited[j] = 1;
-                    stack[++top] = j;
-                }
-            }
+            move[from][i] |= 1u << to;
+            return;
         }
-    }
+    input_error("the symbol is not in the alphabet");
 }
 
-int get_dfa_state_index(int state_list[], int count)
+static void read_nfa(void)
 {
-    for (int i = 0; i < dfa_state_total; i++)
+    read_alphabet();
+    printf("Enter number of states: ");
+    state_count = read_int(1, MAX_STATES);
+    printf("Enter number of transitions: ");
+    int transitions = read_int(0, MAX_STATES * MAX_STATES * MAX_ALPHABET);
+    printf("Enter transitions (from symbol to):\n");
+    for (int i = 0; i < transitions; i++)
     {
-        if (dfastatecount[i] != count)
+        int from = read_int(0, state_count - 1);
+        char symbol = read_char();
+        add_transition(from, symbol, read_int(0, state_count - 1));
+    }
+
+    printf("Enter the start state: ");
+    start_state = read_int(0, state_count - 1);
+    printf("Enter number of final states: ");
+    int finals = read_int(0, state_count);
+    printf("Enter final states: ");
+    for (int i = 0; i < finals; i++)
+        final_states |= 1u << read_int(0, state_count - 1);
+}
+
+static void find_closure(int origin, int state)
+{
+    closure[origin] |= 1u << state;
+    for (int next = 0; next < state_count; next++)
+        if (contains(epsilon_move[state], next) && !contains(closure[origin], next))
+            find_closure(origin, next);
+}
+
+static StateSet targets(StateSet from, int symbol)
+{
+    StateSet result = 0;
+    for (int state = 0; state < state_count; state++)
+    {
+        if (!contains(from, state))
             continue;
-        int match = 1;
-        for (int j = 0; j < count; j++)
-        {
-            if (dfastate[i][j] != state_list[j])
-            {
-                match = 0;
-                break;
-            }
-        }
-        if (match)
+        for (int next = 0; next < state_count; next++)
+            if (contains(move[state][symbol], next))
+                result |= closure[next];
+    }
+    return result;
+}
+
+// Returns the number of a DFA state, adding it when it is new.
+static int dfa_state_index(StateSet set)
+{
+    for (int i = 0; i < dfa_state_count; i++)
+        if (dfa_states[i] == set)
             return i;
-    }
-    return -1;
+    if (dfa_state_count == MAX_DFA_STATES)
+        input_error("the DFA has too many states");
+    dfa_states[dfa_state_count] = set;
+    return dfa_state_count++;
 }
 
-void sort_state_list(int list[], int count)
+static void subset_construction(void)
 {
-    for (int i = 0; i < count - 1; i++)
-        for (int j = i + 1; j < count; j++)
-            if (list[i] > list[j])
-            {
-                int t = list[i];
-                list[i] = list[j];
-                list[j] = t;
-            }
-}
+    for (int state = 0; state < state_count; state++)
+        find_closure(state, state);
 
-void subset_construction()
-{
-    int queue[MAX][MAX], front = 0, rear = 0;
-    int initial[MAX], init_count = 0;
-    int queuecount[MAX] = {0};
-
-    for (int i = 0; i < closurecount[start]; i++)
-        initial[i] = eclosure[start][i];
-    init_count = closurecount[start];
-    sort_state_list(initial, init_count);
-
-    int unique_init[MAX], unique_init_count = 0;
-    for (int i = 0; i < init_count; i++)
-    {
-        if (i == 0 || initial[i] != initial[i - 1])
-            unique_init[unique_init_count++] = initial[i];
-    }
-
-    memcpy(dfastate[0], unique_init, sizeof(int) * unique_init_count);
-    dfastatecount[0] = unique_init_count;
-    dfa_state_total = 1;
-
-    memcpy(queue[rear], unique_init, sizeof(int) * unique_init_count);
-    queuecount[rear] = unique_init_count;
-    rear++;
-
-    while (front < rear)
-    {
-        int *curr = queue[front];
-        int currcount = queuecount[front];
-        int curr_index = get_dfa_state_index(curr, currcount);
-        front++;
-
-        for (int a = 0; a < n_alpha; a++)
+    dfa_state_index(closure[start_state]);
+    // The loop also reaches the states that it adds
+    for (int i = 0; i < dfa_state_count; i++)
+        for (int symbol = 0; symbol < alphabet_size; symbol++)
         {
-            int move[MAX], move_count = 0;
-            for (int i = 0; i < currcount; i++)
-            {
-                int state = curr[i];
-                for (int j = 0; j < n_state; j++)
-                {
-                    if (strchr(tran[state][j], input[a]))
-                    {
-                        for (int k = 0; k < closurecount[j]; k++)
-                        {
-                            int s = eclosure[j][k];
-                            int exists = 0;
-                            for (int m = 0; m < move_count; m++)
-                            {
-                                if (move[m] == s)
-                                {
-                                    exists = 1;
-                                    break;
-                                }
-                            }
-                            if (!exists)
-                                move[move_count++] = s;
-                        }
-                    }
-                }
-            }
-
-            sort_state_list(move, move_count);
-            int unique_move[MAX], unique_move_count = 0;
-            for (int i = 0; i < move_count; i++)
-            {
-                if (i == 0 || move[i] != move[i - 1])
-                    unique_move[unique_move_count++] = move[i];
-            }
-
-            int idx = get_dfa_state_index(unique_move, unique_move_count);
-            if (idx == -1 && unique_move_count > 0)
-            {
-                memcpy(dfastate[dfa_state_total], unique_move, sizeof(int) * unique_move_count);
-                dfastatecount[dfa_state_total] = unique_move_count;
-                memcpy(queue[rear], unique_move, sizeof(int) * unique_move_count);
-                queuecount[rear] = unique_move_count;
-                idx = dfa_state_total;
-                dfa_state_total++;
-                rear++;
-            }
-
-            dfa[curr_index][a] = idx;
+            StateSet next = targets(dfa_states[i], symbol);
+            dfa[i][symbol] = next == 0 ? -1 : dfa_state_index(next);
         }
-    }
 }
 
-void print_dfa()
+static void print_set(StateSet set)
+{
+    bool first = true;
+    printf("{");
+    for (int state = 0; state < state_count; state++)
+    {
+        if (!contains(set, state))
+            continue;
+        printf("%sq%d", first ? "" : " ", state);
+        first = false;
+    }
+    printf("}\t");
+}
+
+static void print_dfa(void)
 {
     printf("\nDFA Transition Table:\n");
     printf("---------------------\n\t");
-    for (int i = 0; i < n_alpha; i++)
-        printf("%c\t", input[i]);
+    for (int i = 0; i < alphabet_size; i++)
+        printf("%c\t", alphabet[i]);
     printf("\n");
 
-    for (int i = 0; i < dfa_state_total; i++)
+    for (int i = 0; i < dfa_state_count; i++)
     {
-
-        int is_final = 0;
-        for (int j = 0; j < dfastatecount[i]; j++)
+        printf("%c", dfa_states[i] & final_states ? '*' : ' ');
+        print_set(dfa_states[i]);
+        for (int symbol = 0; symbol < alphabet_size; symbol++)
         {
-            if (is_final_state(dfastate[i][j]))
-            {
-                is_final = 1;
-                break;
-            }
-        }
-        if (is_final)
-            printf("*");
-        else
-            printf(" ");
-        printf("{");
-        for (int j = 0; j < dfastatecount[i]; j++)
-        {
-            printf("q%d", dfastate[i][j]);
-            if (j != dfastatecount[i] - 1)
-                printf(" ");
-        }
-        printf("}\t");
-        for (int k = 0; k < n_alpha; k++)
-        {
-            int to = dfa[i][k];
-            if (to == -1)
+            if (dfa[i][symbol] < 0)
                 printf("-\t");
             else
-            {
-                printf("{");
-                for (int j = 0; j < dfastatecount[to]; j++)
-                {
-                    printf("q%d", dfastate[to][j]);
-                    if (j != dfastatecount[to] - 1)
-                        printf(" ");
-                }
-                printf("}\t");
-            }
+                print_set(dfa_states[dfa[i][symbol]]);
         }
         printf("\n");
     }
 }
 
-int main()
+int main(void)
 {
-    memset(tran, 0, sizeof(tran));
-    memset(dfa, -1, sizeof(dfa));
-
-    printf("Enter number of alphabets: ");
-    scanf("%d", &n_alpha);
-    getchar();
-    printf("Enter the alphabets (e for epsilon, should be last):\n");
-    for (int i = 0; i < n_alpha; i++)
-    {
-        scanf("%c", &input[i]);
-        getchar();
-    }
-
-    printf("Enter number of states: ");
-    scanf("%d", &n_state);
-    printf("Enter number of transitions: ");
-    scanf("%d", &n_trans);
-    printf("Enter transitions (from symbol to):\n");
-    for (int i = 0; i < n_trans; i++)
-    {
-        int from, to;
-        char ch;
-        scanf("%d %c %d", &from, &ch, &to);
-        add_transition(from, to, ch);
-    }
-
-    printf("Enter the start state: ");
-    scanf("%d", &start);
-    printf("Enter number of final states: ");
-    scanf("%d", &n_final);
-    printf("Enter final states: ");
-    for (int i = 0; i < n_final; i++)
-        scanf("%d", &final[i]);
-
-    compute_eclosure();
+    read_nfa();
     subset_construction();
     print_dfa();
-
     return 0;
 }

@@ -1,280 +1,174 @@
-#include <stdio.h>
-#include <stdlib.h>
+// Minimizes a complete DFA with the Myhill-Nerode table-filling method.
+#include <stdbool.h>
 #include <string.h>
+#include "../../common/input.h"
 
 #define MAX 20
 
-int findalpha(char inp, int a, char alphabet[a])
+static int state_count;
+static int alphabet_size;
+static char states[MAX + 1];
+static char alphabet[MAX + 1];
+static bool is_final[MAX];
+static int transition[MAX][MAX];
+
+// distinct[i][j] with j < i is 1 when states i and j cannot be merged
+static int distinct[MAX][MAX];
+
+// Returns the position of `symbol` in `text`, or ends the program if it is missing.
+static int index_in(const char *text, char symbol)
 {
-    for (int i = 0; i < a; i++)
+    const char *found = strchr(text, symbol);
+    if (found == NULL)
+        input_error("unknown state or symbol");
+    return (int)(found - text);
+}
+
+static void read_names(char *names, int count)
+{
+    read_word(names, MAX + 1);
+    if ((int)strlen(names) != count)
+        input_error("the number of names does not match");
+}
+
+static void read_final_states(void)
+{
+    printf("Enter number of final states: ");
+    int count = read_int(0, state_count);
+    printf("Enter final state names (e.g., B C): ");
+    for (int i = 0; i < count; i++)
+        is_final[index_in(states, read_char())] = true;
+}
+
+static void read_transitions(void)
+{
+    for (int i = 0; i < state_count; i++)
+        for (int j = 0; j < alphabet_size; j++)
+            transition[i][j] = -1;
+
+    printf("Enter number of transitions: ");
+    int count = read_int(0, MAX * MAX);
+    printf("Enter transitions (format: A a B):\n");
+    for (int i = 0; i < count; i++)
     {
-        if (alphabet[i] == inp)
-        {
-            return i;
-        }
+        int from = index_in(states, read_char());
+        int symbol = index_in(alphabet, read_char());
+        transition[from][symbol] = index_in(states, read_char());
     }
-    return -1;
+
+    for (int i = 0; i < state_count; i++)
+        for (int j = 0; j < alphabet_size; j++)
+            if (transition[i][j] < 0)
+                input_error("every state needs a transition for every symbol");
 }
 
-int findStateIndex(char ch, int n, char states[n])
+static void read_dfa(void)
 {
-    for (int i = 0; i < n; i++)
+    printf("Enter number of states: ");
+    state_count = read_int(1, MAX);
+    printf("Enter state names (e.g., ABC): ");
+    read_names(states, state_count);
+    printf("Enter size of alphabet: ");
+    alphabet_size = read_int(1, MAX);
+    printf("Enter alphabet characters (e.g., ab): ");
+    read_names(alphabet, alphabet_size);
+    read_final_states();
+    read_transitions();
+}
+
+static void print_table(void)
+{
+    for (int i = 0; i < state_count; i++)
     {
-        if (states[i] == ch)
-            return i;
-    }
-    return -1;
-}
-
-void reset(int n, int table[n][n])
-{
-    for (int i = 0; i < n; i++)
-        for (int j = 0; j < n; j++)
-            table[i][j] = 0;
-}
-
-int isFinal(int i, int f, int final[f])
-{
-    for (int j = 0; j < f; j++)
-        if (final[j] == i)
-            return 1;
-    return 0;
-}
-
-void printTable(int n, int table[n][n])
-{
-    for (int i = 0; i < n; i++)
-    {
-        for (int j = 0; j < n; j++)
-            printf("%d ", table[i][j]);
+        for (int j = 0; j < state_count; j++)
+            printf("%d ", distinct[i][j]);
         printf("\n");
     }
 }
 
-void merge(int n, int empty[n][n], int i, int j)
+static void mark_final_pairs(void)
 {
-    int flag = 0;
-    for (int k = 0; k < n; k++)
-        if (empty[i][k] && empty[j][k])
-            flag = 1;
+    for (int i = 0; i < state_count; i++)
+        for (int j = 0; j < i; j++)
+            distinct[i][j] = is_final[i] != is_final[j];
+}
 
-    if (flag)
+// Two states differ when some symbol leads them to states that differ.
+static bool leads_to_distinct(int i, int j)
+{
+    for (int k = 0; k < alphabet_size; k++)
     {
-        for (int k = 0; k < n; k++)
+        int a = transition[i][k];
+        int b = transition[j][k];
+        if (distinct[a][b] || distinct[b][a])
+            return true;
+    }
+    return false;
+}
+
+static void fill_table(void)
+{
+    bool changed = true;
+    while (changed)
+    {
+        changed = false;
+        for (int i = 0; i < state_count; i++)
+            for (int j = 0; j < i; j++)
+                if (!distinct[i][j] && leads_to_distinct(i, j))
+                {
+                    distinct[i][j] = 1;
+                    changed = true;
+                }
+    }
+}
+
+// Each group of equivalent states is represented by its first state.
+static int group_of(int state)
+{
+    for (int i = 0; i < state; i++)
+        if (!distinct[state][i])
+            return i;
+    return state;
+}
+
+static void print_group(int group)
+{
+    printf("{");
+    for (int i = group; i < state_count; i++)
+        if (group_of(i) == group)
+            printf("%s%c", i > group ? "," : "", states[i]);
+    printf("}");
+}
+
+static void print_minimized_dfa(void)
+{
+    printf("\nMinimized DFA Transitions:\n");
+    for (int i = 0; i < state_count; i++)
+    {
+        if (group_of(i) != i)
+            continue;
+        print_group(i);
+        for (int k = 0; k < alphabet_size; k++)
         {
-            if (empty[j][k])
-            {
-                empty[i][k] = 1;
-                empty[j][k] = 0;
-            }
+            printf(" -%c-> ", alphabet[k]);
+            print_group(group_of(transition[i][k]));
+            printf("\n");
         }
     }
 }
 
-int main()
+int main(void)
 {
-    int n, a, from, to, index;
-    char s1, s2, symbol;
+    read_dfa();
 
-    printf("Enter number of states: ");
-    scanf("%d", &n);
-
-    char states[n];
-    printf("Enter state names (e.g., ABC): ");
-    scanf("%s", states);
-
-    printf("Enter size of alphabet: ");
-    scanf("%d", &a);
-
-    char alphabet[a];
-    printf("Enter alphabet characters (e.g., ab): ");
-    scanf("%s", alphabet);
-
-    int transition[n][a];
-    int table[n][n];
-    reset(n, table);
-
-    int f;
-    printf("Enter number of final states: ");
-    scanf("%d", &f);
-
-    char finalStates[f];
-    int finalIndexes[f];
-    printf("Enter final state names (e.g., B C): ");
-    for (int i = 0; i < f; i++)
-    {
-        scanf(" %c", &finalStates[i]);
-        finalIndexes[i] = findStateIndex(finalStates[i], n, states);
-    }
-
-    int t;
-    printf("Enter number of transitions: ");
-    scanf("%d", &t);
-
-    printf("Enter transitions (format: A a B):\n");
-    for (int i = 0; i < t; i++)
-    {
-        scanf(" %c %c %c", &s1, &symbol, &s2);
-        from = findStateIndex(s1, n, states);
-        to = findStateIndex(s2, n, states);
-        index = findalpha(symbol, a, alphabet);
-        transition[from][index] = to;
-    }
-
-    for (int i = 0; i < n; i++)
-    {
-        for (int j = 0; j < i; j++)
-        {
-            if ((isFinal(i, f, finalIndexes) && !isFinal(j, f, finalIndexes)) ||
-                (isFinal(j, f, finalIndexes) && !isFinal(i, f, finalIndexes)))
-            {
-                table[i][j] = 1;
-            }
-        }
-    }
-
+    mark_final_pairs();
     printf("\nAfter marking initial distinguishable pairs:\n");
-    printTable(n, table);
+    print_table();
 
-    int out1, out2, changed = 1;
-    while (changed)
-    {
-        changed = 0;
-        for (int i = 0; i < n; i++)
-        {
-            for (int j = 0; j < i; j++)
-            {
-                if (table[i][j])
-                    continue;
-                for (int k = 0; k < a; k++)
-                {
-                    out1 = transition[i][k];
-                    out2 = transition[j][k];
-                    if (table[out1][out2] || table[out2][out1])
-                    {
-                        table[i][j] = 1;
-                        changed = 1;
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
+    fill_table();
     printf("\nFinal Myhill-Nerode Table:\n");
-    printTable(n, table);
+    print_table();
 
-    int groups[n][n];
-    int flags[n];
-    for (int i = 0; i < n; i++)
-    {
-        flags[i] = 0;
-        for (int j = 0; j < n; j++)
-        {
-            groups[i][j] = 0;
-        }
-    }
-    int g = 0;
-
-    for (int i = 0; i < n; i++)
-    {
-        for (int j = 0; j < i; j++)
-        {
-            if (table[i][j] == 0)
-            {
-                int found = 0;
-                for (int m = 0; m < g; m++)
-                {
-                    if (groups[m][i] || groups[m][j])
-                    {
-                        groups[m][i] = 1;
-                        groups[m][j] = 1;
-                        found = 1;
-                        break;
-                    }
-                }
-                if (!found)
-                {
-                    groups[g][i] = 1;
-                    groups[g][j] = 1;
-                    g++;
-                }
-                flags[i] = 1;
-                flags[j] = 1;
-            }
-        }
-    }
-
-    for (int i = 0; i < n; i++)
-    {
-        for (int j = 0; j < n; j++)
-        {
-            if (i != j)
-            {
-                merge(n, groups, i, j);
-            }
-        }
-    }
-
-    for (int i = 0; i < n; i++)
-    {
-        if (flags[i] == 0)
-        {
-            groups[g][i] = 1;
-            g++;
-        }
-    }
-
-    printf("\nMinimized DFA Transitions:\n");
-    for (int i = 0; i < n; i++)
-    {
-        int j;
-        for (j = 0; j < n && groups[i][j] == 0; j++)
-            ;
-        if (j == n)
-            continue;
-
-        printf("{");
-        int first = 1;
-        for (int k = 0; k < n; k++)
-        {
-            if (groups[i][k])
-            {
-                if (!first)
-                    printf(",");
-                printf("%c", states[k]);
-                first = 0;
-            }
-        }
-        printf("}");
-
-        for (int b = 0; b < a; b++)
-        {
-            printf(" -%c-> ", alphabet[b]);
-            int to_state = transition[j][b];
-
-            for (int y = 0; y < n; y++)
-            {
-                if (groups[y][to_state])
-                {
-                    printf("{");
-                    int first2 = 1;
-                    for (int k = 0; k < n; k++)
-                    {
-                        if (groups[y][k])
-                        {
-                            if (!first2)
-                                printf(",");
-                            printf("%c", states[k]);
-                            first2 = 0;
-                        }
-                    }
-                    printf("}\n");
-                    break;
-                }
-            }
-        }
-    }
-
+    print_minimized_dfa();
     return 0;
 }

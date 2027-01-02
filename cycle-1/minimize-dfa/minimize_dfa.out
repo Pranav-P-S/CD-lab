@@ -1,21 +1,4 @@
-Enter number of states: 5
-Enter state names (e.g., ABC): ABCDE
-Enter size of alphabet: 2
-Enter alphabet characters (e.g., ab): 01
-Enter number of final states: 1
-Enter final state names (e.g., B C): E
-Enter number of transitions: 10
-Enter transitions (format: A a B):
-A 0 B
-A 1 C
-B 0 B
-B 1 D
-C 0 B
-C 1 C
-D 0 B
-D 1 E
-E 0 B
-E 1 C
+Enter number of states: Enter state names (e.g., ABC): Enter size of alphabet: Enter alphabet characters (e.g., ab): Enter number of final states: Enter final state names (e.g., B C): Enter number of transitions: Enter transitions (format: A a B):
 
 After marking initial distinguishable pairs:
 0 0 0 0 0 

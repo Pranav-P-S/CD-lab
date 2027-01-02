@@ -1,0 +1,42 @@
+STACK SEGMENT STACK
+	DW 64 DUP(?)
+STACK ENDS
+
+DATA SEGMENT
+	v_a DW ?
+	v_b DW ?
+	v_t1 DW ?
+	v_t2 DW ?
+	v_c DW ?
+	v_t3 DW ?
+	v_d DW ?
+	v_t4 DW ?
+	v_x DW ?
+DATA ENDS
+
+CODE SEGMENT
+ASSUME CS:CODE, DS:DATA
+START:
+	MOV AX, DATA
+	MOV DS, AX
+	MOV AX, v_a
+	ADD AX, v_b
+	MOV v_t1, AX
+	MOV AX, v_t1
+	MOV BX, 2
+	MUL BX
+	MOV v_t2, AX
+	MOV AX, v_t2
+	MOV BX, v_c
+	MOV DX, 0
+	DIV BX
+	MOV v_t3, AX
+	MOV AX, v_t3
+	SUB AX, v_d
+	MOV v_t4, AX
+	MOV AX, v_t4
+	MOV v_x, AX
+	MOV AH, 4CH
+	INT 21H
+CODE ENDS
+END START

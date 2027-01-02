@@ -1,0 +1,14 @@
+# Everything build.sh creates
+/build/
+
+# Output of manual builds
+*.exe
+*.o
+a.out
+lex.yy.c
+y.tab.c
+y.tab.h
+*.yy.c
+*.tab.c
+*.tab.h
+*.output

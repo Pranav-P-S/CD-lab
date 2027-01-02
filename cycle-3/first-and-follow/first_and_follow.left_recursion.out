@@ -1,0 +1,9 @@
+Enter number of productions: Enter the productions (e.g., E=T+E, use '#' for epsilon):
+
+FIRST Sets:
+FIRST(E) = { i }
+FIRST(T) = { i }
+
+FOLLOW Sets:
+FOLLOW(E) = { $ + }
+FOLLOW(T) = { $ + }
